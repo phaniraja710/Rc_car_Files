@@ -1,0 +1,84 @@
+#include <WiFi.h>
+#include <WebSocketsServer.h>
+#include <ArduinoJson.h>
+#include <Adafruit_NeoPixel.h> // Changed include
+// Removed #include <NeoPixelBus.h>
+// Motor Pins
+#define MF_PWMA 19  // Right Front
+#define MF_AI1 32
+#define MF_AI2 23
+#define MF_PWMB 26  // Left Front
+#define MF_BI1 33
+#define MF_BI2 25
+#define MR_PWMA 27  // Right Rear
+#define MR_AI1 12
+#define MR_AI2 14
+#define MR_PWMB 4   // Left Rear
+#define MR_BI1 13
+#define MR_BI2 2
+
+// NeoPixel setup
+#define PixelCount 4
+#define PixelPin 15
+
+// Global variables
+int mecanumModeValue = 0;
+byte motorModeValue = 0;
+int mtrRFpwmValue = 0;
+int mtrLFpwmValue = 0;
+int mtrRRpwmValue = 0;
+int mtrLRpwmValue = 0;
+
+// Create WebSocket server
+WebSocketsServer webSocket = WebSocketsServer(81);
+
+// Initialize NeoPixel strip (Adafruit_NeoPixel library)
+Adafruit_NeoPixel strip(PixelCount, PixelPin, NEO_GRB + NEO_KHZ800); // Changed to Adafruit_NeoPixel
+
+void setup() {
+  Serial.begin(115200);
+  
+  // Motor pins setup
+  pinMode(MF_PWMA, OUTPUT); pinMode(MF_AI1, OUTPUT); pinMode(MF_AI2, OUTPUT);
+  pinMode(MF_PWMB, OUTPUT); pinMode(MF_BI1, OUTPUT); pinMode(MF_BI2, OUTPUT);
+  pinMode(MR_PWMA, OUTPUT); pinMode(MR_AI1, OUTPUT); pinMode(MR_AI2, OUTPUT);
+  pinMode(MR_PWMB, OUTPUT); pinMode(MR_BI1, OUTPUT); pinMode(MR_BI2, OUTPUT);
+  
+  // Configure PWM
+  ledcSetup(0, 5000, 8);
+  ledcSetup(1, 5000, 8);
+  ledcSetup(2, 5000, 8);
+  ledcSetup(3, 5000, 8);
+  
+  ledcAttachPin(MF_PWMA, 0);
+  ledcAttachPin(MF_PWMB, 1);
+  ledcAttachPin(MR_PWMA, 2);
+  ledcAttachPin(MR_PWMB, 3);
+  
+  // Initialize NeoPixel strip
+  strip.begin(); // Changed from strip.Begin() to strip.begin()
+  strip.show(); // Changed from strip.Show() to strip.show()
+  
+  // Connect to WiFi
+  WiFi.begin("DIR-615-6FB5", "97013495S");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nConnected to WiFi");
+  Serial.print("IP address: ");
+  Serial.println(WiFi.localIP());
+  
+  // Start WebSocket server
+  webSocket.begin();
+  webSocket.onEvent(webSocketEvent);
+}
+
+void loop() {
+  webSocket.loop();
+}
+
+//  Add dummy function to avoid undefined reference error 
+void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length) {
+    
+}
