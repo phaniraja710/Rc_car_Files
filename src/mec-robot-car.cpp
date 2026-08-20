@@ -105,8 +105,8 @@ void setup() {
   WiFi.onEvent(onWiFiEvent);
 
   // Connect to WiFi
-  Serial.println("Connecting to WiFi (SSID: DIR-615-6FB5)");
-  WiFi.begin("DIR-615-6FB5", "97013495");
+  Serial.println("Connecting to WiFi (SSID: Vaibhav Gents Hostel Act07) ");
+  WiFi.begin("vivo Y300 5G", "11223344");
   
   // Wait for connection with timeout
   int wifiAttempts = 0;
